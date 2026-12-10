@@ -5,13 +5,15 @@ import sys
 
 def _commands() -> list[list[str]]:
     """List the clipboard tools to try, in order, for this platform."""
-    if sys.platform == "darwin":
-        return [["pbcopy"]]
-    return [
-        ["wl-copy"],
-        ["xclip", "-selection", "clipboard"],
-        ["xsel", "--clipboard", "--input"],
-    ]
+    match sys.platform:
+        case "darwin":
+            return [["pbcopy"]]
+        case _:
+            return [
+                ["wl-copy"],
+                ["xclip", "-selection", "clipboard"],
+                ["xsel", "--clipboard", "--input"],
+            ]
 
 
 def copy_text(text: str) -> bool:
