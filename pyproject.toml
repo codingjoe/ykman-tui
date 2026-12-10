@@ -24,7 +24,7 @@ classifiers = [
 dynamic = [ "description", "version" ]
 dependencies = [
   "cryptography>=3",
-  "fido2>=2.2",
+  "fido2>=2.2.1",
   "textual>=8.2.8",
   "yubikey-manager>=5.9",
 ]
