@@ -2,7 +2,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/codingjoe/ykman-tui/main/docs/images/logo-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/codingjoe/ykman-tui/main/docs/images/logo-light.svg">
-    <img alt="ykman-tui: Inspect and manage your YubiKey from the terminal." src="https://raw.githubusercontent.com/codingjoe/ykman-tui/main/docs/images/logo-light.svg">
+    <img alt="ykman-tui: your YubiKey in plain sight." src="https://raw.githubusercontent.com/codingjoe/ykman-tui/main/docs/images/logo-light.svg">
   </picture>
 </p>
 
@@ -12,7 +12,7 @@
 
 # ykman-tui
 
-Inspect and manage your YubiKey from the terminal.
+Your YubiKey, in plain sight.
 
 ![ykman-tui Device tab](https://raw.githubusercontent.com/codingjoe/ykman-tui/main/docs/images/screenshot.svg)
 
