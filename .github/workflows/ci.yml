@@ -16,6 +16,9 @@ jobs:
         with:
           path: dist/*
   pytest:
+    permissions:
+      id-token: write
+      contents: read
     strategy:
       matrix:
         os:
@@ -32,4 +35,4 @@ jobs:
       - run: uv run --group test pytest
       - uses: codecov/codecov-action@v7
         with:
-          token: ${{ secrets.CODECOV_TOKEN }}
+          use_oidc: true
