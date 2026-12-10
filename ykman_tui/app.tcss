@@ -1,0 +1,138 @@
+Screen {
+    layout: vertical;
+}
+
+#device-row {
+    height: 3;
+    padding: 0 1;
+}
+
+#device-select {
+    width: 42;
+    height: 3;
+    background: $background;
+}
+
+#device-select > SelectCurrent {
+    background: $background;
+}
+
+#device-select:focus > SelectCurrent {
+    background: $block-cursor-background;
+    color: $block-cursor-foreground;
+    text-style: $block-cursor-text-style;
+}
+
+#device-select > SelectOverlay {
+    border: none;
+    background: $background;
+}
+
+#device-summary {
+    width: 1fr;
+    height: 3;
+    padding: 1 2;
+    background: $secondary 50%;
+}
+
+#tabs {
+    height: 1fr;
+}
+
+TabPane {
+    height: 1fr;
+}
+
+TabPanel {
+    height: 1fr;
+}
+
+TabPanel > .panel {
+    height: 1fr;
+}
+
+TabPanel > .panel > .info {
+    width: 4fr;
+    height: 1fr;
+    padding: 0 1;
+    overflow-y: auto;
+}
+
+TabPanel > .panel > .data {
+    width: 6fr;
+    height: 1fr;
+}
+
+TabPanel > .status {
+    height: 1;
+    padding: 0 1;
+    color: $text-muted;
+}
+
+TabPanel > .error {
+    display: none;
+    height: 1fr;
+    padding: 1 2;
+    color: $error;
+}
+
+TabPanel.-loading > .panel {
+    opacity: 60%;
+}
+
+TabPanel.-error > .panel,
+TabPanel.-error > .status {
+    display: none;
+}
+
+TabPanel.-error > .error {
+    display: block;
+}
+
+ModalScreen {
+    align: center middle;
+}
+
+.dialog {
+    width: 72;
+    max-width: 90%;
+    height: auto;
+    padding: 1 2;
+    background: $panel;
+    border: thick $primary;
+}
+
+.dialog .error {
+    height: auto;
+    color: $error;
+}
+
+.scroll-dialog {
+    width: 90;
+    height: 80%;
+}
+
+.scroll-dialog .key {
+    height: 1fr;
+    padding: 0 1;
+    background: $surface;
+}
+
+.dialog .hint {
+    height: auto;
+    color: $text-muted;
+}
+
+.dialog .warning {
+    height: auto;
+    color: $warning;
+}
+
+.dialog .buttons {
+    height: auto;
+    align-horizontal: right;
+}
+
+.dialog Button {
+    margin-left: 2;
+}
