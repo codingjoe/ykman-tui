@@ -43,9 +43,7 @@ class FakeSession:
 
 
 def test_attestation_is_reported():
-    assert (
-        DeviceService._describe_attestation(FakeSession()) == "Yubico certificate"
-    )
+    assert DeviceService._describe_attestation(FakeSession()) == "Yubico certificate"
 
 
 def test_attestation_missing_is_reported():
