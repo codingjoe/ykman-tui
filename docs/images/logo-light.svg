@@ -11,6 +11,6 @@
     ykman-tui
   </text>
   <text x="241" y="195" fill="#374151" font-size="17" font-style="italic" transform="matrix(1.6 0 0 1.6 120 120)">
-    Inspect and manage your YubiKey from the terminal.
+    Your YubiKey, in plain sight.
   </text>
 </svg>
