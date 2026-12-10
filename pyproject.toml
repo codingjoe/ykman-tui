@@ -1,6 +1,6 @@
 [build-system]
 build-backend = "flit_scm:buildapi"
-requires = [ "flit-core>=3.2", "flit-scm", "wheel" ]
+requires = [ "flit-core>=4.2.0", "flit-scm", "wheel" ]
 
 [project]
 name = "ykman-tui"
