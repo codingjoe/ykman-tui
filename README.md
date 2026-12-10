@@ -2,7 +2,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/codingjoe/ykman-tui/main/docs/images/logo-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/codingjoe/ykman-tui/main/docs/images/logo-light.svg">
-    <img alt="ykman-tui: your YubiKey in plain sight." src="https://raw.githubusercontent.com/codingjoe/ykman-tui/main/docs/images/logo-light.svg">
+    <img alt="YubiKey TUI: your YubiKey in plain sight." src="https://raw.githubusercontent.com/codingjoe/ykman-tui/main/docs/images/logo-light.svg">
   </picture>
 </p>
 
@@ -10,7 +10,7 @@
 [![Test Coverage](https://codecov.io/gh/codingjoe/ykman-tui/branch/main/graph/badge.svg)](https://codecov.io/gh/codingjoe/ykman-tui)
 [![GitHub License](https://img.shields.io/github/license/codingjoe/ykman-tui)](https://raw.githubusercontent.com/codingjoe/ykman-tui/main/LICENSE)
 
-# ykman-tui
+# YubiKey TUI
 
 Your YubiKey, in plain sight.
 

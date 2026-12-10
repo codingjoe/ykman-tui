@@ -8,9 +8,9 @@
     <path d="M345 320v26"/>
   </g>
   <text x="241" y="150" fill="#111827" font-size="80" font-weight="bold" transform="matrix(1.6 0 0 1.6 120 120)">
-    ykman-tui
+    YubiKey TUI
   </text>
-  <text x="241" y="195" fill="#374151" font-size="17" font-style="italic" transform="matrix(1.6 0 0 1.6 120 120)">
+  <text x="241" y="205" fill="#374151" font-size="38" font-style="italic" transform="matrix(1.6 0 0 1.6 120 120)">
     Your YubiKey, in plain sight.
   </text>
 </svg>
