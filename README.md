@@ -32,7 +32,6 @@ Use OpenPGP with GnuPG for SSH and Git signing. Set it up one time.
   [Homebrew](https://formulae.brew.sh/formula/gnupg)
 - Linux: `sudo apt install gnupg` from
   [GnuPG](https://gnupg.org/download/)
-- Windows: install [Gpg4win](https://www.gpg4win.org/)
 
 **Configure the PIN dialog.** The default PIN entry needs a terminal. The
 dialog works from every application. On macOS, add this line to

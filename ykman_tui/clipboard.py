@@ -7,8 +7,6 @@ def _commands() -> list[list[str]]:
     """List the clipboard tools to try, in order, for this platform."""
     if sys.platform == "darwin":
         return [["pbcopy"]]
-    if sys.platform == "win32":
-        return [["clip"]]
     return [
         ["wl-copy"],
         ["xclip", "-selection", "clipboard"],
