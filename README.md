@@ -26,43 +26,43 @@ uvx ykman-tui
 
 Use OpenPGP with GnuPG for SSH and Git signing. Set it up one time.
 
-**Install GnuPG.**
+### Install GnuPG
 
 - macOS: `brew install gnupg pinentry-mac` with
   [Homebrew](https://formulae.brew.sh/formula/gnupg)
 - Linux: `sudo apt install gnupg` from
   [GnuPG](https://gnupg.org/download/)
 
-**Configure the PIN dialog.** The default PIN entry needs a terminal. The
-dialog works from every application. On macOS, add this line to
-`~/.gnupg/gpg-agent.conf`:
+### Configure the PIN dialog
 
-```text
-pinentry-program /opt/homebrew/bin/pinentry-mac
-```
-
-Then restart the agent.
+The default PIN entry needs a terminal. The dialog works from every
+application.
 
 ```console
+echo "pinentry-program /opt/homebrew/bin/pinentry-mac" >~/.gnupg/gpg-agent.conf
 gpgconf --kill gpg-agent
 ```
 
-**Add the agent socket to your shell profile.**
+### Add the agent socket to your shell profile
 
 ```console
 export SSH_AUTH_SOCK=$(gpgconf --list-dirs agent-ssh-socket)
 ```
 
-**Read the card.**
+### Read the card
 
 ```console
 gpg --card-status
 ```
 
-**Create OpenPGP keys.** Press `n` on the OpenPGP tab.
+### Create OpenPGP keys
 
-**Sign your commits with the GPG key.** Use the key ID from the app. Keep
-the OpenPGP format. The SSH format makes Git ignore this key.
+Press `n` on the OpenPGP tab.
+
+### Sign your commits with the GPG key
+
+Use the key ID from the app. Keep the OpenPGP format. The SSH format makes
+Git ignore this key.
 
 ```console
 git config --global gpg.format openpgp
@@ -70,26 +70,32 @@ git config --global user.signingkey "<key id>"
 git config --global commit.gpgsign true
 ```
 
-**Add the GPG key to GitHub.** Export the public key block. Add it as a GPG
-key.
+### Add the GPG key to GitHub
+
+Export the public key block. Add it on
+[GitHub](https://github.com/settings/gpg/new).
 
 ```console
 gpg --armor --export "<key id>"
 ```
 
-**Add the SSH key to GitHub.** Export the same key in SSH format. Add it as
-an SSH authentication key. The GPG key does not permit SSH access.
+### Add the SSH key to GitHub
+
+Export the same key in SSH format. Add it on
+[GitHub](https://github.com/settings/ssh/new). The GPG key does not permit
+SSH access.
 
 ```console
 gpg --export-ssh-key "<key id>"
 ```
 
-**Copy the SSH key to your hosts.** Write the public key to a file. Then
-install the file on the host.
+### Copy the SSH key to your hosts
+
+Store the public key in `~/.ssh`. Then install it on the host.
 
 ```console
-ssh-add -L > /tmp/yubikey-ssh.pub
-ssh-copy-id -i /tmp/yubikey-ssh.pub user@host
+ssh-add -L > ~/.ssh/yubikey.pub
+ssh-copy-id -i ~/.ssh/yubikey.pub user@host
 ```
 
 Now `ssh user@host` uses the key. Enter the User PIN. Touch the key if the
