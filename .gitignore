@@ -1,0 +1,11 @@
+.cache/
+.coverage
+.coverage.*
+coverage.xml
+.pytest_cache/
+.ruff_cache/
+__pycache__/
+.venv/
+uv.lock
+_version.py
+dist/
