@@ -32,6 +32,8 @@ jobs:
       - uses: astral-sh/setup-uv@v7
         with:
           python-version: ${{ matrix.python-version }}
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libpcsclite-dev
       - run: uv run --group test pytest
       - uses: codecov/codecov-action@v7
         with:
