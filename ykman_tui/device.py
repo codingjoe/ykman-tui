@@ -52,6 +52,9 @@ class DeviceError(Exception):
     NOT_FACTORY = "Reset the store first. The PINs are not at factory values."
     PIV_PIN_FORMAT = "The PIV PIN must have 6 to 8 digits."
     OPENPGP_PIN_FORMAT = "The OpenPGP PIN must have at least 6 characters."
+    OPENPGP_PIN_POLICY_SIGNATURE_ONLY = (
+        "The PIN policy applies only to the signature key."
+    )
 
 
 class FidoError(CtapError):
@@ -886,6 +889,42 @@ class DeviceService:
             for slot, touch_policy in touch_policies.items():
                 session.set_uif(
                     refs[slot],
+                    self._policy(self.OPENPGP_TOUCH_POLICY_LABELS, touch_policy),
+                )
+
+    def openpgp_update_policy(
+        self,
+        device_id: DeviceId,
+        purpose: str,
+        admin_pin: str,
+        pin_policy: str | None = None,
+        touch_policy: str | None = None,
+    ) -> None:
+        """Update the PIN and touch policy of one existing OpenPGP key."""
+        ref = next(
+            ref
+            for ref, label in self.OPENPGP_PURPOSE_LABELS.items()
+            if label == purpose
+        )
+        if pin_policy is not None and ref is not openpgp.KEY_REF.SIG:
+            raise DeviceError(DeviceError.OPENPGP_PIN_POLICY_SIGNATURE_ONLY)
+        with (
+            self._lock,
+            self._open_smartcard(
+                device_id, CAPABILITY.OPENPGP, scan=True
+            ) as connection,
+        ):
+            session = openpgp.OpenPgpSession(connection)
+            if self.OPENPGP_KEY_LABELS[ref] not in get_openpgp_info(session):
+                raise DeviceError(DeviceError.NO_SLOT_KEY)
+            session.verify_admin(admin_pin)
+            if pin_policy is not None:
+                session.set_signature_pin_policy(
+                    self._policy(self.OPENPGP_PIN_POLICY_LABELS, pin_policy)
+                )
+            if touch_policy is not None:
+                session.set_uif(
+                    ref,
                     self._policy(self.OPENPGP_TOUCH_POLICY_LABELS, touch_policy),
                 )
 
