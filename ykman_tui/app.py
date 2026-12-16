@@ -56,6 +56,12 @@ class YkmanTui(App):
     HOTPLUG_POLL_SECS = 2
     CSS_PATH = "app.tcss"
     TITLE = "ykman-tui"
+    OPENPGP_PIN_POLICY_CHOICES = tuple(DeviceService.OPENPGP_PIN_POLICY_LABELS.values())
+    OPENPGP_TOUCH_POLICY_CHOICES = tuple(
+        label
+        for policy, label in DeviceService.OPENPGP_TOUCH_POLICY_LABELS.items()
+        if not policy.is_fixed
+    )
     BINDINGS = [
         ("q", "quit", "Quit"),
         ("r", "reload_tab", "Reload"),
@@ -68,6 +74,7 @@ class YkmanTui(App):
         ("y", "copy_serial", "Copy serial number"),
         ("k", "public_key", "Public key"),
         ("n", "new_key", "New key"),
+        ("e", "update_policy", "Update policy"),
         ("t", "setup_store", "Set up store"),
         ("R", "reset_store", "Reset store"),
         ("a", "add_account", "Add account"),
@@ -161,6 +168,8 @@ class YkmanTui(App):
                 return self.active_tab in {"piv", "openpgp"}
             case "new_key":
                 return self.active_tab in {"piv", "openpgp"}
+            case "update_policy":
+                return self.active_tab == "openpgp"
             case "add_account" | "show_code":
                 return self.active_tab == "oath"
             case "swap_slots":
@@ -224,6 +233,35 @@ class YkmanTui(App):
             ),
             partial(self._policies_chosen, device_id, purpose),
         )
+
+    def action_update_policy(self) -> None:
+        if (device_id := self.current_device_id) and (
+            purpose := self._get_selected_row_key()
+        ):
+            values = self._get_tab("openpgp").row_values(purpose)
+            pin_policy, touch_policy = values[3], values[4]
+            pin_editable = pin_policy in self.OPENPGP_PIN_POLICY_CHOICES
+            touch_editable = touch_policy in self.OPENPGP_TOUCH_POLICY_CHOICES
+            if pin_editable or touch_editable:
+                self.push_screen(
+                    KeyPolicyScreen(
+                        purpose,
+                        "PIN check",
+                        self.OPENPGP_PIN_POLICY_CHOICES if pin_editable else (),
+                        self.OPENPGP_TOUCH_POLICY_CHOICES if touch_editable else (),
+                        title=f"Update {purpose} key policy",
+                        action_label="Save",
+                        action_id="save",
+                        pin_policy=pin_policy if pin_editable else None,
+                        touch_policy=touch_policy if touch_editable else None,
+                        hint=(
+                            ""
+                            if touch_editable
+                            else "The touch policy is fixed and cannot be changed."
+                        ),
+                    ),
+                    partial(self._update_policy_chosen, device_id, purpose),
+                )
 
     def _openpgp_key_entered(
         self,
@@ -345,6 +383,38 @@ class YkmanTui(App):
                 device_id, purpose, management_key, pin_policy, touch_policy
             )
 
+    def _update_policy_chosen(
+        self,
+        device_id: DeviceId,
+        purpose: str,
+        policies: tuple[str | None, str | None] | None,
+    ) -> None:
+        if policies:
+            pin_policy, touch_policy = policies
+            self.push_screen(
+                SecretScreen("OpenPGP admin PIN"),
+                partial(
+                    self._update_policy_admin_pin_entered,
+                    device_id,
+                    purpose,
+                    pin_policy,
+                    touch_policy,
+                ),
+            )
+
+    def _update_policy_admin_pin_entered(
+        self,
+        device_id: DeviceId,
+        purpose: str,
+        pin_policy: str | None,
+        touch_policy: str | None,
+        admin_pin: str | None,
+    ) -> None:
+        if admin_pin:
+            self._update_openpgp_policy(
+                device_id, purpose, admin_pin, pin_policy, touch_policy
+            )
+
     def action_public_key(self) -> None:
         if (device_id := self.current_device_id) is None:
             self.notify("No YubiKey selected.", severity="warning")
@@ -410,22 +480,19 @@ class YkmanTui(App):
             partial(self._swap_confirmed, device_id),
         )
 
-    def _store_name(self) -> str | None:
-        return {"piv": "PIV", "openpgp": "OpenPGP"}.get(self.active_tab)
+    def _store_name(self) -> str:
+        return {"piv": "PIV", "openpgp": "OpenPGP"}[self.active_tab]
 
     def action_reset_store(self) -> None:
-        if (device_id := self.current_device_id) is None:
-            self.notify("No YubiKey selected.", severity="warning")
-            return
-        if (store := self._store_name()) is None:
-            return
-        self.push_screen(
-            ConfirmScreen(
-                f"Reset {store}? Every key and certificate in it is deleted.",
-                f"factory reset {store}",
-            ),
-            partial(self._reset_confirmed, device_id, self.active_tab, store),
-        )
+        if device_id := self.current_device_id:
+            store = self._store_name()
+            self.push_screen(
+                ConfirmScreen(
+                    f"Reset {store}? Every key and certificate in it is deleted.",
+                    f"factory reset {store}",
+                ),
+                partial(self._reset_confirmed, device_id, self.active_tab, store),
+            )
 
     def _reset_confirmed(
         self, device_id: DeviceId, tab_id: str, store: str, confirmed: bool
@@ -434,18 +501,15 @@ class YkmanTui(App):
             self._reset_store(device_id, tab_id, store)
 
     def action_setup_store(self) -> None:
-        if (device_id := self.current_device_id) is None:
-            self.notify("No YubiKey selected.", severity="warning")
-            return
-        if (store := self._store_name()) is None:
-            return
-        self.push_screen(
-            ConfirmScreen(
-                f"Set up {store}? This sets new PINs. Run it right after a reset.",
-                f"set up {store}",
-            ),
-            partial(self._setup_confirmed, device_id, self.active_tab, store),
-        )
+        if device_id := self.current_device_id:
+            store = self._store_name()
+            self.push_screen(
+                ConfirmScreen(
+                    f"Set up {store}? This sets new PINs. Run it right after a reset.",
+                    f"set up {store}",
+                ),
+                partial(self._setup_confirmed, device_id, self.active_tab, store),
+            )
 
     def _setup_confirmed(
         self, device_id: DeviceId, tab_id: str, store: str, confirmed: bool
@@ -470,6 +534,14 @@ class YkmanTui(App):
     ) -> None:
         if pin:
             self._setup_store(device_id, tab_id, store, pin)
+
+    def _oath_password_entered(self, device_id: DeviceId, password: str | None) -> None:
+        if password:
+            self._unlock_oath(device_id, password)
+
+    def _pin_entered(self, device_id: DeviceId, pin: str | None) -> None:
+        if pin:
+            self._unlock_fido(device_id, pin)
 
     @work(exclusive=True, group="store")
     async def _reset_store(self, device_id: DeviceId, tab_id: str, store: str) -> None:
@@ -947,6 +1019,31 @@ class YkmanTui(App):
             self._notify_error(error)
             return
         self.notify("OpenPGP key deleted.")
+        if device_id == self.current_device_id:
+            self._load("openpgp", device_id)
+
+    @work(exclusive=True, group="action")
+    async def _update_openpgp_policy(
+        self,
+        device_id: DeviceId,
+        purpose: str,
+        admin_pin: str,
+        pin_policy: str | None,
+        touch_policy: str | None,
+    ) -> None:
+        try:
+            await asyncio.to_thread(
+                self.service.openpgp_update_policy,
+                device_id,
+                purpose,
+                admin_pin,
+                pin_policy,
+                touch_policy,
+            )
+        except Exception as error:
+            self._notify_error(error)
+            return
+        self.notify("OpenPGP policy updated.")
         if device_id == self.current_device_id:
             self._load("openpgp", device_id)
 

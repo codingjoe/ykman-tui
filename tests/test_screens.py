@@ -1,8 +1,13 @@
 """Check that the key dialogs return what the app expects."""
 
 from textual.app import App
+from textual.widgets import Select
 
-from ykman_tui.screens import NewOpenPgpKeyScreen, OpenPgpConfirmScreen
+from ykman_tui.screens import (
+    KeyPolicyScreen,
+    NewOpenPgpKeyScreen,
+    OpenPgpConfirmScreen,
+)
 
 
 class Harness(App):
@@ -46,3 +51,55 @@ async def test_confirm_form_returns_both_pins():
         form._create()
 
     assert result == [("111111", "22222222")]
+
+
+async def test_key_policy_screen__returns_both_policies():
+    """Return the selected PIN and touch policies."""
+    modal = KeyPolicyScreen(
+        "Signature",
+        "PIN check",
+        ("Once per session", "Every use"),
+        ("Off", "On", "Cached (15 s)"),
+        title="Update Signature key policy",
+        action_label="Save",
+        action_id="save",
+        pin_policy="Every use",
+        touch_policy="Cached (15 s)",
+    )
+    app = Harness(modal)
+    async with app.run_test():
+        form = app.screen.query_one(KeyPolicyScreen)
+        assert form.query_one("#pin-policy", Select).value == "Every use"
+        assert form.query_one("#touch-policy", Select).value == "Cached (15 s)"
+        form.query_one("#pin-policy", Select).value = "Once per session"
+        form.query_one("#touch-policy", Select).value = "On"
+        result: list = []
+        form.dismiss = result.append
+
+        form._accept()
+
+    assert result == [("Once per session", "On")]
+
+
+async def test_key_policy_screen__returns_touch_policy():
+    """Return the touch policy when the slot has no PIN policy."""
+    modal = KeyPolicyScreen(
+        "Decryption",
+        "PIN check",
+        (),
+        ("Off", "On", "Cached (15 s)"),
+        title="Update Decryption key policy",
+        action_label="Save",
+        action_id="save",
+        touch_policy="Cached (15 s)",
+    )
+    app = Harness(modal)
+    async with app.run_test():
+        form = app.screen.query_one(KeyPolicyScreen)
+        assert not form.query("#pin-policy")
+        result: list = []
+        form.dismiss = result.append
+
+        form._accept()
+
+    assert result == [(None, "Cached (15 s)")]

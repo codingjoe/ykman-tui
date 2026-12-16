@@ -280,8 +280,8 @@ class OathPasswordScreen(SecretScreen):
         super().__init__(label)
 
 
-class KeyPolicyScreen(ModalScreen[tuple[str, str] | None]):
-    """Choose the PIN and touch policy for a new key."""
+class KeyPolicyScreen(ModalScreen[tuple[str | None, str | None] | None]):
+    """Choose the PIN and touch policy for a key."""
 
     BINDINGS = [("escape", "cancel", "Cancel")]
 
@@ -291,43 +291,71 @@ class KeyPolicyScreen(ModalScreen[tuple[str, str] | None]):
         pin_label: str,
         pin_labels: tuple[str, ...],
         touch_labels: tuple[str, ...],
+        *,
+        title: str | None = None,
+        action_label: str = "Generate",
+        action_id: str = "generate",
+        pin_policy: str | None = None,
+        touch_policy: str | None = None,
+        hint: str = "",
     ) -> None:
         super().__init__()
         self.purpose = purpose
         self.pin_label = pin_label
         self.pin_labels = pin_labels
         self.touch_labels = touch_labels
+        self.title_text = title or f"New P-384 key in {purpose}"
+        self.action_label = action_label
+        self.action_id = action_id
+        self.pin_policy = pin_policy or (pin_labels[0] if pin_labels else None)
+        self.touch_policy = touch_policy or (touch_labels[0] if touch_labels else None)
+        self.hint = hint
 
     def compose(self) -> ComposeResult:
         with Vertical(classes="dialog"):
-            yield Static(f"New P-384 key in {self.purpose}", markup=False)
-            yield Static(self.pin_label, markup=False)
-            yield Select(
-                [(label, label) for label in self.pin_labels],
-                value=self.pin_labels[0],
-                allow_blank=False,
-                id="pin-policy",
-            )
-            yield Static("Touch check", markup=False)
-            yield Select(
-                [(label, label) for label in self.touch_labels],
-                value=self.touch_labels[0],
-                allow_blank=False,
-                id="touch-policy",
-            )
+            yield Static(self.title_text, markup=False)
+            if self.pin_labels:
+                yield Static(self.pin_label, markup=False)
+                yield Select(
+                    [(label, label) for label in self.pin_labels],
+                    value=self.pin_policy,
+                    allow_blank=False,
+                    id="pin-policy",
+                )
+            if self.touch_labels:
+                yield Static("Touch check", markup=False)
+                yield Select(
+                    [(label, label) for label in self.touch_labels],
+                    value=self.touch_policy,
+                    allow_blank=False,
+                    id="touch-policy",
+                )
+            if self.hint:
+                yield Static(self.hint, classes="hint", markup=False)
             with Horizontal(classes="buttons"):
                 yield Button("Cancel", id="cancel")
-                yield Button("Generate", id="generate", variant="primary")
+                yield Button(self.action_label, id=self.action_id, variant="primary")
 
     @on(Button.Pressed)
     def _pressed(self, event: Button.Pressed) -> None:
         event.stop()
-        if event.button.id == "generate":
-            pin = self.query_one("#pin-policy", Select).value
-            touch = self.query_one("#touch-policy", Select).value
-            self.dismiss((str(pin), str(touch)))
-            return
-        self.dismiss(None)
+        if event.button.id == self.action_id:
+            self._accept()
+        else:
+            self.dismiss(None)
+
+    def _accept(self) -> None:
+        pin = (
+            str(self.query_one("#pin-policy", Select).value)
+            if self.pin_labels
+            else None
+        )
+        touch = (
+            str(self.query_one("#touch-policy", Select).value)
+            if self.touch_labels
+            else None
+        )
+        self.dismiss((pin, touch))
 
     def action_cancel(self) -> None:
         self.dismiss(None)
