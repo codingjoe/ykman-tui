@@ -6,14 +6,6 @@
   </picture>
 </p>
 
-[![PyPI Version](https://img.shields.io/pypi/v/ykman-tui.svg)](https://pypi.python.org/pypi/ykman-tui/)
-[![Test Coverage](https://codecov.io/gh/codingjoe/ykman-tui/branch/main/graph/badge.svg)](https://codecov.io/gh/codingjoe/ykman-tui)
-[![GitHub License](https://img.shields.io/github/license/codingjoe/ykman-tui)](https://raw.githubusercontent.com/codingjoe/ykman-tui/main/LICENSE)
-
-# YubiKey TUI
-
-Your YubiKey, in plain sight.
-
 ![ykman-tui Device tab](https://raw.githubusercontent.com/codingjoe/ykman-tui/main/docs/images/screenshot.svg)
 
 ## Usage
